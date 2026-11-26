@@ -1,0 +1,59 @@
+# Run the suite as 4 shards in 4 containers at the same time (each with its own browsers).
+#   BASE_URL=https://your-marsair-url/ docker compose up --abort-on-container-exit
+#   npx playwright merge-reports --reporter html ./all-blob-reports
+#   npx playwright show-report
+x-shard: &shard
+  image: mcr.microsoft.com/playwright:v1.64.1-noble   # same version as package.json
+  working_dir: /app
+  volumes:
+    - ./:/app
+    - node_modules:/app/node_modules
+  environment:
+    - BASE_URL=${BASE_URL:?Set BASE_URL in .env}
+    - WORKERS=${WORKERS:-2}
+    - CI=true
+  ipc: host                       # recommended for Chromium in Docker
+
+services:
+  install:
+    <<: *shard
+    command: npm ci
+  shard-1:
+    <<: *shard
+    depends_on: { install: { condition: service_completed_successfully } }
+    command: npx playwright test --shard=1/4 --reporter=blob,list --output=test-results/shard-1
+    environment:
+      - BASE_URL=${BASE_URL:?Set BASE_URL in .env}
+      - WORKERS=${WORKERS:-2}
+      - CI=true
+      - PLAYWRIGHT_BLOB_OUTPUT_FILE=all-blob-reports/shard-1.zip
+  shard-2:
+    <<: *shard
+    depends_on: { install: { condition: service_completed_successfully } }
+    command: npx playwright test --shard=2/4 --reporter=blob,list --output=test-results/shard-2
+    environment:
+      - BASE_URL=${BASE_URL:?Set BASE_URL in .env}
+      - WORKERS=${WORKERS:-2}
+      - CI=true
+      - PLAYWRIGHT_BLOB_OUTPUT_FILE=all-blob-reports/shard-2.zip
+  shard-3:
+    <<: *shard
+    depends_on: { install: { condition: service_completed_successfully } }
+    command: npx playwright test --shard=3/4 --reporter=blob,list --output=test-results/shard-3
+    environment:
+      - BASE_URL=${BASE_URL:?Set BASE_URL in .env}
+      - WORKERS=${WORKERS:-2}
+      - CI=true
+      - PLAYWRIGHT_BLOB_OUTPUT_FILE=all-blob-reports/shard-3.zip
+  shard-4:
+    <<: *shard
+    depends_on: { install: { condition: service_completed_successfully } }
+    command: npx playwright test --shard=4/4 --reporter=blob,list --output=test-results/shard-4
+    environment:
+      - BASE_URL=${BASE_URL:?Set BASE_URL in .env}
+      - WORKERS=${WORKERS:-2}
+      - CI=true
+      - PLAYWRIGHT_BLOB_OUTPUT_FILE=all-blob-reports/shard-4.zip
+
+volumes:
+  node_modules:

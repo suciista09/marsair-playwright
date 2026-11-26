@@ -1,0 +1,24 @@
+{
+  "name": "marsair-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MarsAir UI tests with Playwright (TypeScript): parallel workers and shards",
+  "scripts": {
+    "test": "playwright test",
+    "test:ready": "playwright test --grep @ready",
+    "test:high": "playwright test --grep @high",
+    "test:headed": "playwright test --headed --workers=1",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "merge-reports": "playwright merge-reports --reporter html,junit ./blob-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "22.15.0",
+    "typescript": "5.8.3"
+  },
+  "dependencies": {
+    "ci": "^2.3.0"
+  }
+}
